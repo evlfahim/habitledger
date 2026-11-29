@@ -1,0 +1,14 @@
+{
+  "name": "HabitLedger",
+  "short_name": "HabitLedger",
+  "description": "Local-first habit tracker with streaks, weekly review and local export",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7fb",
+  "theme_color": "#4f6df5",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

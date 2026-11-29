@@ -15,7 +15,12 @@ let tab: Tab = 'today';
 let calCursor = new Date(); // month being viewed
 let selectedDate: string = todayKey();
 let reviewWeek: string = weekKeyOf(todayKey());
-let theme: 'light' | 'dark' = (localStorage.getItem('habitledger.theme') as 'light' | 'dark') || 'light';
+function systemTheme(): 'light' | 'dark' {
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+let theme: 'light' | 'dark' = (localStorage.getItem('habitledger.theme') as 'light' | 'dark') || systemTheme();
+let helpOpen = false;
+let online = typeof navigator === 'undefined' ? true : navigator.onLine;
 
 const app = document.getElementById('app')!;
 
@@ -51,6 +56,17 @@ function toggleStatus(habitId: string, date: string) {
   const cur = checkInFor(habitId, date)?.status;
   const next: CheckInStatus = cur === 'done' ? 'skipped' : cur === 'skipped' ? 'missed' : 'done';
   setCheckIn(habitId, date, next);
+}
+
+function shiftWeek(key: string, delta: number): string {
+  const m = /^(\d{4})-W(\d{2})$/.exec(key);
+  if (!m) return key;
+  const year = parseInt(m[1], 10); const week = parseInt(m[2], 10);
+  const jan4 = new Date(year, 0, 4);
+  const monday = new Date(jan4);
+  monday.setDate(jan4.getDate() - ((jan4.getDay() + 6) % 7) + (week - 1) * 7);
+  monday.setDate(monday.getDate() + delta * 7);
+  return weekKeyOf(toDateKey(monday));
 }
 
 /* ---------- Views ---------- */
@@ -231,8 +247,24 @@ function viewSettings(): string {
     </div>
     <div class="card">
       <h2 class="view-title">Keyboard shortcuts</h2>
-      <div class="muted small">1 Today · 2 Calendar · 3 Review · 4 Settings · ←/→ change month or week · t toggle theme</div>
+      <div class="muted small">1-4 tabs · ←/→ month/week · t theme · ? help · Esc close</div>
     </div>`;
+}
+
+function helpOverlay(): string {
+  return `<div class="help-overlay" data-act="help-close">
+    <div class="help-card" onclick="event.stopPropagation()">
+      <h2 class="view-title">Keyboard shortcuts</h2>
+      <table class="help-table">
+        <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Switch tabs (Today / Calendar / Review / Settings)</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next month (Calendar) or week (Review)</td></tr>
+        <tr><td><kbd>t</kbd></td><td>Toggle light / dark theme</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Toggle this help</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close help</td></tr>
+      </table>
+      <button class="btn primary" data-act="help-close">Close</button>
+    </div>
+  </div>`;
 }
 
 /* ---------- Render ---------- */
@@ -248,7 +280,12 @@ function render() {
     <header class="top">
       <div class="logo">Habit<span>Ledger</span></div>
       <nav class="tabs">${tabs.map((t) => `<button class="${tab === t.id ? 'active' : ''}" data-act="tab" data-tab="${t.id}">${t.label}</button>`).join('')}</nav>
+      <div class="top-right">
+        <span class="net-badge ${online ? 'online' : 'offline'}" title="${online ? 'Online' : 'Offline — working from cache'}">${online ? '● online' : '● offline'}</span>
+        <button class="btn small" data-act="help" title="Keyboard shortcuts (?)">?</button>
+      </div>
     </header>
+    ${helpOpen ? helpOverlay() : ''}
     ${body}`;
 }
 
@@ -268,6 +305,8 @@ function handleClick(e: MouseEvent) {
   const act = el.dataset.act!;
   switch (act) {
     case 'tab': tab = el.dataset.tab as Tab; render(); break;
+    case 'help': helpOpen = !helpOpen; render(); break;
+    case 'help-close': helpOpen = false; render(); break;
     case 'set': setCheckIn(el.dataset.habit!, todayKey(), el.dataset.status as CheckInStatus); break;
     case 'add-habit': {
       const name = (document.getElementById('new-habit-name') as HTMLInputElement).value.trim();
@@ -355,6 +394,10 @@ function handleKey(e: KeyboardEvent) {
   else if (e.key === 't' || e.key === 'T') { theme = theme === 'light' ? 'dark' : 'light'; localStorage.setItem('habitledger.theme', theme); render(); }
   else if (e.key === 'ArrowLeft' && tab === 'calendar') { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); render(); }
   else if (e.key === 'ArrowRight' && tab === 'calendar') { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1); render(); }
+  else if (e.key === 'ArrowLeft' && tab === 'review') { reviewWeek = shiftWeek(reviewWeek, -1); render(); }
+  else if (e.key === 'ArrowRight' && tab === 'review') { reviewWeek = shiftWeek(reviewWeek, 1); render(); }
+  else if (e.key === '?') { helpOpen = !helpOpen; render(); }
+  else if (e.key === 'Escape' && helpOpen) { helpOpen = false; render(); }
 }
 
 document.addEventListener('click', handleClick);
@@ -394,5 +437,11 @@ document.addEventListener('change', (e) => {
   };
   reader.readAsText(file);
 });
+
+window.addEventListener('online', () => { online = true; render(); });
+window.addEventListener('offline', () => { online = false; render(); });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
 
 render();
