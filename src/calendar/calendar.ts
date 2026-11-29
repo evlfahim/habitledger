@@ -1,5 +1,5 @@
-import type { CheckIn, CalendarEvent, Habit, HabitLedgerData, Note } from '../model/types';
-import { addDays, toDateKey } from '../model/dates';
+import type { CheckIn, CalendarEvent, Habit, HabitLedgerData, Note } from '../model/types.js';
+import { addDays, toDateKey } from '../model/dates.js';
 
 /** A single day cell in the monthly grid. */
 export interface CalendarCell {

@@ -1,4 +1,4 @@
-import type { CalendarEvent, CheckIn, HabitLedgerData, Note } from '../model/types';
+import type { CalendarEvent, CheckIn, HabitLedgerData, Note } from '../model/types.js';
 
 /** Link/unlink helpers for check-ins <-> calendar events <-> notes. */
 

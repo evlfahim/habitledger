@@ -1,1 +1,1 @@
-export * from './streaks';
+export * from './streaks.js';

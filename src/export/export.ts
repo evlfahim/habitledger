@@ -1,5 +1,5 @@
-import type { Habit, CheckIn, Note, CalendarEvent, WeeklyReflection, HabitLedgerData } from '../model/types';
-import { validateData } from '../model/validate';
+import type { Habit, CheckIn, Note, CalendarEvent, WeeklyReflection, HabitLedgerData } from '../model/types.js';
+import { validateData } from '../model/validate.js';
 
 export type Entity = 'habits' | 'checkIns' | 'notes' | 'events' | 'reflections';
 

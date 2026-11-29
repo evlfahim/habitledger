@@ -1,5 +1,5 @@
-import type { CheckIn, Habit, HabitLedgerData, WeeklyReflection } from '../model/types';
-import { addDays, todayKey } from '../model/dates';
+import type { CheckIn, Habit, HabitLedgerData, WeeklyReflection } from '../model/types.js';
+import { addDays, todayKey } from '../model/dates.js';
 
 /** Monday-Sunday ISO week range for a week key like '2026-W48'. */
 export function weekRange(weekKey: string): { start: string; end: string } {

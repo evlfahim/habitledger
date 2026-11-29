@@ -1,5 +1,5 @@
-import type { Habit, CheckIn, Note, CalendarEvent, HabitLedgerData } from './types';
-import { isValidDateKey } from './dates';
+import type { Habit, CheckIn, Note, CalendarEvent, HabitLedgerData } from './types.js';
+import { isValidDateKey } from './dates.js';
 
 export function isValidHabit(h: unknown): h is Habit {
   if (typeof h !== 'object' || h === null) return false;

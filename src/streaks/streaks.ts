@@ -1,5 +1,5 @@
-import type { CheckIn, Habit, HabitLedgerData } from '../model/types';
-import { addDays, todayKey } from '../model/dates';
+import type { CheckIn, Habit, HabitLedgerData } from '../model/types.js';
+import { addDays, todayKey } from '../model/dates.js';
 
 /**
  * Streak semantics (skip-safe):
