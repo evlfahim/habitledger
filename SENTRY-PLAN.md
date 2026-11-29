@@ -27,7 +27,7 @@ TypeScript + Node (core logic library) with a local web UI (Vite + vanilla/React
 Core logic lives in a framework-agnostic TypeScript package (habits, streaks, calendar, export) with a clean API; wrap it as an Obsidian plugin or browser extension by importing the library and rendering its UI in the host app's panel
 
 ## Steps
-- [ ] 1. Scaffold the project (npm init, TypeScript, Vite, Vitest) and add a passing smoke test
+- [x] 1. Scaffold the project (npm init, TypeScript, Vite, Vitest) and add a passing smoke test
 - [ ] 2. Define the data model (habits, check-ins, notes, calendar links) and write unit tests for it
 - [ ] 3. Implement streak calculation (current/best, skip-safe) with tests
 - [ ] 4. Implement the calendar view logic (monthly grid, heatmap, per-cell notes) with tests
