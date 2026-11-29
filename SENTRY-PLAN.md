@@ -35,6 +35,6 @@ Core logic lives in a framework-agnostic TypeScript package (habits, streaks, ca
 - [x] 6. Implement local export/import (CSV + JSON) with round-trip tests
 - [x] 7. Build the web UI: daily checklist, calendar, weekly review, settings
 - [x] 8. Wire calendar-event and note links into check-ins and the UI
-- [ ] 9. Add themes, keyboard shortcuts, and offline/PWA support
+- [x] 9. Add themes, keyboard shortcuts, and offline/PWA support
 - [ ] 10. Add import/export UI and a backup/restore flow
 - [ ] 11. Write the README: how to run, how to export, and how to wrap the core as a plugin
