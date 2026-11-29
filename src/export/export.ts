@@ -171,3 +171,21 @@ export function importCSVAll(csv: Record<Entity, string>): HabitLedgerData {
     reflections: importCSV('reflections', csv.reflections),
   };
 }
+
+/** Parse a combined CSV export (sections introduced by `# <entity>` lines) back into data. */
+export function importCombinedCSV(text: string): HabitLedgerData {
+  const sections: Record<string, string[]> = {};
+  let current: string | null = null;
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^#\s*(\w+)\s*$/);
+    if (m) { current = m[1]; sections[current] = []; continue; }
+    if (current) sections[current].push(line);
+  }
+  const csv: Record<Entity, string> = { habits: '', checkIns: '', notes: '', events: '', reflections: '' };
+  for (const key of Object.keys(csv) as Entity[]) {
+    csv[key] = (sections[key] ?? []).join('\n');
+  }
+  const data = importCSVAll(csv);
+  if (!validateData(data)) throw new Error('Invalid CSV data: failed validation');
+  return data;
+}

@@ -2,7 +2,7 @@ import './styles.css';
 import {
   emptyData, validateData, toDateKey, todayKey, addDays, weekKeyOf, monthKeyOf,
   currentStreak, bestStreak, perfectDays, buildMonthGrid, monthCells, dayDetail,
-  weeklyReview, exportJSON, exportCSV, importJSON, importCSVAll,
+  weeklyReview, exportJSON, exportCSV, importJSON, importCSVAll, importCombinedCSV,
   addEvent, addNote, linkCheckIn, linkEventNote, eventsForDate, resolveCheckInLinks,
 } from '../index';
 import type { Habit, CheckIn, HabitLedgerData, CheckInStatus } from '../index';
@@ -33,6 +33,12 @@ function toast(msg: string) {
 }
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+}
+function lastBackupLabel(): string {
+  const t = localStorage.getItem('habitledger.lastBackup');
+  if (!t) return 'never';
+  const d = new Date(t);
+  return isNaN(d.getTime()) ? 'never' : d.toLocaleString();
 }
 function activeHabits(): Habit[] { return data.habits.filter((h) => !h.archived); }
 function checkInFor(habitId: string, date: string): CheckIn | undefined {
@@ -235,15 +241,25 @@ function viewSettings(): string {
       ${habits.length === 0 ? '<div class="empty">No habits yet.</div>' : rows}
     </div>
     <div class="card">
-      <h2 class="view-title">Data</h2>
+      <h2 class="view-title">Backup &amp; restore</h2>
+      <div class="muted small">A backup is a single JSON file containing every habit, check-in, note, event and reflection. Restore replaces current data after validation.</div>
+      <div class="form-row">
+        <button class="btn primary" data-act="backup">Download backup (JSON)</button>
+        <button class="btn" data-act="restore">Restore from backup…</button>
+      </div>
+      <input type="file" id="restore-file" accept=".json" style="display:none" />
+      <div class="muted small">Last backup: <span id="last-backup">${lastBackupLabel()}</span></div>
+    </div>
+    <div class="card">
+      <h2 class="view-title">Export / import</h2>
       <div class="form-row">
         <button class="btn" data-act="export-json">Export JSON</button>
         <button class="btn" data-act="export-csv">Export CSV</button>
-        <button class="btn" data-act="import-json">Import JSON</button>
+        <button class="btn" data-act="import-json">Import JSON / CSV</button>
         <button class="btn danger" data-act="reset">Reset all data</button>
       </div>
       <input type="file" id="import-file" accept=".json,.csv" style="display:none" />
-      <div class="muted small">Exports download a file. Import replaces current data (validated).</div>
+      <div class="muted small">Import replaces current data (validated). CSV import expects the combined export format.</div>
     </div>
     <div class="card">
       <h2 class="view-title">Keyboard shortcuts</h2>
@@ -368,6 +384,12 @@ function handleClick(e: MouseEvent) {
       persist(); render(); toast('Habit deleted'); break;
     }
     case 'theme': theme = el.dataset.theme as 'light' | 'dark'; localStorage.setItem('habitledger.theme', theme); render(); break;
+    case 'backup': {
+      download(`habitledger-backup-${todayKey()}.json`, exportJSON(data), 'application/json');
+      localStorage.setItem('habitledger.lastBackup', new Date().toISOString());
+      toast('Backup downloaded'); render(); break;
+    }
+    case 'restore': (document.getElementById('restore-file') as HTMLInputElement).click(); break;
     case 'export-json': download(`habitledger-${todayKey()}.json`, exportJSON(data), 'application/json'); toast('JSON exported'); break;
     case 'export-csv': {
       const csv = exportCSV(data);
@@ -415,6 +437,21 @@ document.addEventListener('change', (e) => {
     } catch (err) { toast((err as Error).message); }
     return;
   }
+  if (input.id === 'restore-file') {
+    const file = input.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = String(reader.result);
+        const parsed = importJSON(text);
+        if (!confirm('Restore this backup? Current data will be replaced.')) { input.value=''; return; }
+        data = parsed; persist(); render(); toast('Backup restored');
+      } catch (err) { toast(`Restore failed: ${(err as Error).message}`); }
+      input.value = '';
+    };
+    reader.readAsText(file);
+    return;
+  }
   if (input.id !== 'import-file' || !input.files?.[0]) return;
   const file = input.files[0];
   const reader = new FileReader();
@@ -422,12 +459,9 @@ document.addEventListener('change', (e) => {
     try {
       const text = String(reader.result);
       if (file.name.endsWith('.json')) {
-        const parsed = importJSON(text);
-        data = parsed;
+        data = importJSON(text);
       } else {
-        // CSV: try JSON first, else treat as JSON-in-csv-wrapper
-        const parsed = importJSON(text);
-        data = parsed;
+        data = importCombinedCSV(text);
       }
       persist(); render(); toast('Import successful');
     } catch (err) {

@@ -60,3 +60,22 @@ describe('CSV export/import', () => {
     expect(back).toEqual(empty);
   });
 });
+
+import { importCombinedCSV } from '../../src/export';
+
+describe('importCombinedCSV', () => {
+  it('round-trips combined CSV export', () => {
+    const d = {
+      version: 1 as const,
+      habits: [{ id: 'h1', name: 'Run', color: '#ffffff', createdAt: '2026-01-01T00:00:00Z', archived: false }],
+      checkIns: [{ id: 'c1', habitId: 'h1', date: '2026-01-02', status: 'done' as const, createdAt: '2026-01-02T00:00:00Z', updatedAt: '2026-01-02T00:00:00Z' }],
+      notes: [], events: [], reflections: [],
+    };
+    const csv = exportCSV(d);
+    const combined = Object.entries(csv).map(([k, v]) => `# ${k}\n${v}`).join('\n');
+    const back = importCombinedCSV(combined);
+    expect(back.habits).toHaveLength(1);
+    expect(back.checkIns).toHaveLength(1);
+    expect(back.checkIns[0].status).toBe('done');
+  });
+});
