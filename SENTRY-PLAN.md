@@ -31,7 +31,7 @@ Core logic lives in a framework-agnostic TypeScript package (habits, streaks, ca
 - [x] 2. Define the data model (habits, check-ins, notes, calendar links) and write unit tests for it
 - [x] 3. Implement streak calculation (current/best, skip-safe) with tests
 - [x] 4. Implement the calendar view logic (monthly grid, heatmap, per-cell notes) with tests
-- [ ] 5. Implement weekly review aggregation (completion rate, per-habit stats, reflection) with tests
+- [x] 5. Implement weekly review aggregation (completion rate, per-habit stats, reflection) with tests
 - [ ] 6. Implement local export/import (CSV + JSON) with round-trip tests
 - [ ] 7. Build the web UI: daily checklist, calendar, weekly review, settings
 - [ ] 8. Wire calendar-event and note links into check-ins and the UI
