@@ -1,0 +1,1 @@
+- 2026-11-29 20:14 Step 1 done: Scaffolded HabitLedger: npm package (ESM, TypeScript), tsconfig, Vite config, Vitest smoke test (2 passing), tsc build emits dist/, vite build works, minimal index.html + src/ui/main.ts placeholder. Committed.
