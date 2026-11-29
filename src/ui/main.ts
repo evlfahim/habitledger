@@ -3,6 +3,7 @@ import {
   emptyData, validateData, toDateKey, todayKey, addDays, weekKeyOf, monthKeyOf,
   currentStreak, bestStreak, perfectDays, buildMonthGrid, monthCells, dayDetail,
   weeklyReview, exportJSON, exportCSV, importJSON, importCSVAll,
+  addEvent, addNote, linkCheckIn, linkEventNote, eventsForDate, resolveCheckInLinks,
 } from '../index';
 import type { Habit, CheckIn, HabitLedgerData, CheckInStatus } from '../index';
 import { loadData, saveData, clearData, uid, nowIso } from './store';
@@ -62,9 +63,13 @@ function viewToday(): string {
     const cur = checkInFor(h.id, today);
     const curStreak = currentStreak(data.checkIns, h.id, today);
     const best = bestStreak(data.checkIns, h.id, today);
+    const links = cur ? resolveCheckInLinks(data, cur) : {};
+    const linkLine = links.event || links.note
+      ? `<div class="muted small">${links.event ? '📅 ' + esc(links.event.title) : ''}${links.event && links.note ? ' · ' : ''}${links.note ? '📝 ' + esc(links.note.title) : ''}</div>`
+      : '';
     return `<div class="habit-row">
       <span class="habit-dot" style="background:${esc(h.color)}"></span>
-      <div class="habit-name">${esc(h.name)}<div class="muted small">🔥 ${curStreak} · best ${best}</div></div>
+      <div class="habit-name">${esc(h.name)}<div class="muted small">🔥 ${curStreak} · best ${best}</div>${linkLine}</div>
       <div class="seg">
         <button data-act="set" data-habit="${h.id}" data-status="done" class="${cur?.status === 'done' ? 'on-done' : ''}">✓</button>
         <button data-act="set" data-habit="${h.id}" data-status="skipped" class="${cur?.status === 'skipped' ? 'on-skip' : ''}">–</button>
@@ -110,18 +115,38 @@ function viewCalendar(): string {
   }).join('')).join('');
   const detail = dayDetail(data, selectedDate);
   const habitName = (id: string) => data.habits.find((h) => h.id === id)?.name ?? id;
+  const eventOptions = (selectedId?: string) => `<option value="">— no event —</option>` + data.events.map((e) => `<option value="${e.id}" ${e.id === selectedId ? 'selected' : ''}>${esc(e.date)} ${esc(e.title)}</option>`).join('');
+  const noteOptions = (selectedId?: string) => `<option value="">— no note —</option>` + data.notes.map((n) => `<option value="${n.id}" ${n.id === selectedId ? 'selected' : ''}>${esc(n.title)}</option>`).join('');
   const detailHtml = `
     <div class="detail">
       <h2 class="view-title">${esc(selectedDate)}</h2>
       ${detail.checkIns.length === 0 ? '<div class="muted">No check-ins.</div>' : detail.checkIns.map((c) => `
-        <div class="habit-row">
+        <div class="habit-row" style="flex-wrap:wrap">
           <span class="habit-dot" style="background:${esc(data.habits.find((h) => h.id === c.habitId)?.color ?? '#888')}"></span>
           <div class="habit-name">${esc(habitName(c.habitId))}<div class="muted small">${c.note ? esc(c.note) : '&nbsp;'}</div></div>
           <span class="tag ${c.status}">${c.status}</span>
+          <select class="link-select" data-act="link-event" data-checkin="${c.id}">${eventOptions(c.calendarEventId)}</select>
+          <select class="link-select" data-act="link-note" data-checkin="${c.id}">${noteOptions(c.noteId)}</select>
         </div>`).join('')}
-      ${detail.events.map((e) => `<div class="habit-row"><div class="habit-name">📅 ${esc(e.title)}<div class="muted small">${esc(e.startTime ?? '')} ${e.noteId ? '· note linked' : ''}</div></div></div>`).join('')}
-      ${detail.notes.map((n) => `<div class="habit-row"><div class="habit-name">📝 ${esc(n.title)}<div class="muted small">${esc(n.body.slice(0, 120))}</div></div></div>`).join('')}
-      ${detail.checkInNotes.length === 0 && detail.checkIns.length === 0 ? '' : ''}
+      <h3 class="view-title" style="font-size:1rem;margin-top:14px">Events</h3>
+      ${detail.events.length === 0 ? '<div class="muted small">No events.</div>' : detail.events.map((e) => `
+        <div class="habit-row">
+          <div class="habit-name">📅 ${esc(e.title)}<div class="muted small">${esc(e.startTime ?? '')}${e.endTime ? '–' + esc(e.endTime) : ''}</div></div>
+          <select class="link-select" data-act="link-event-note" data-event="${e.id}">${noteOptions(e.noteId)}</select>
+        </div>`).join('')}
+      <div class="form-row" style="margin-top:8px">
+        <input id="new-event-title" placeholder="New event title" />
+        <input id="new-event-time" type="time" />
+        <button class="btn" data-act="add-event">Add event</button>
+      </div>
+      <h3 class="view-title" style="font-size:1rem;margin-top:14px">Notes</h3>
+      ${detail.notes.length === 0 ? '<div class="muted small">No linked notes.</div>' : detail.notes.map((n) => `
+        <div class="habit-row"><div class="habit-name">📝 ${esc(n.title)}<div class="muted small">${esc(n.body.slice(0, 160))}</div></div></div>`).join('')}
+      <div class="form-row" style="margin-top:8px">
+        <input id="new-note-title" placeholder="New note title" />
+        <input id="new-note-body" placeholder="Note body (optional)" />
+        <button class="btn" data-act="add-note">Add note</button>
+      </div>
     </div>`;
   return `
     <div class="card">
@@ -253,6 +278,20 @@ function handleClick(e: MouseEvent) {
       break;
     }
     case 'pick-date': selectedDate = el.dataset.date!; render(); break;
+    case 'add-event': {
+      const title = (document.getElementById('new-event-title') as HTMLInputElement).value.trim();
+      const startTime = (document.getElementById('new-event-time') as HTMLInputElement).value || undefined;
+      if (!title) { toast('Enter an event title'); return; }
+      addEvent(data, { id: uid(), title, date: selectedDate, startTime, createdAt: nowIso() });
+      persist(); render(); toast('Event added'); break;
+    }
+    case 'add-note': {
+      const title = (document.getElementById('new-note-title') as HTMLInputElement).value.trim();
+      const body = (document.getElementById('new-note-body') as HTMLInputElement).value.trim();
+      if (!title) { toast('Enter a note title'); return; }
+      addNote(data, { id: uid(), title, body, createdAt: nowIso(), updatedAt: nowIso() });
+      persist(); render(); toast('Note added'); break;
+    }
     case 'cal-prev': calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); render(); break;
     case 'cal-next': calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1); render(); break;
     case 'week-prev': {
@@ -322,6 +361,17 @@ document.addEventListener('click', handleClick);
 document.addEventListener('keydown', handleKey);
 document.addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
+  if (input.classList?.contains('link-select')) {
+    const act = input.dataset.act!;
+    const val = input.value || null;
+    try {
+      if (act === 'link-event') linkCheckIn(data, input.dataset.checkin!, { calendarEventId: val });
+      else if (act === 'link-note') linkCheckIn(data, input.dataset.checkin!, { noteId: val });
+      else if (act === 'link-event-note') linkEventNote(data, input.dataset.event!, val);
+      persist(); render();
+    } catch (err) { toast((err as Error).message); }
+    return;
+  }
   if (input.id !== 'import-file' || !input.files?.[0]) return;
   const file = input.files[0];
   const reader = new FileReader();

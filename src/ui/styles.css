@@ -67,3 +67,4 @@ textarea { resize: vertical; min-height: 70px; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-weight: 600; box-shadow: var(--shadow); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; }
 .toast.show { opacity: 1; }
 @media (max-width: 640px) { .cal-cell { min-height: 52px; } .cal-cell .counts { display: none; } }
+.link-select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border, #ddd); background: var(--card, #fff); color: var(--text, #222); font-size: 0.8rem; max-width: 220px; }
