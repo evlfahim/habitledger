@@ -29,7 +29,7 @@ Core logic lives in a framework-agnostic TypeScript package (habits, streaks, ca
 ## Steps
 - [x] 1. Scaffold the project (npm init, TypeScript, Vite, Vitest) and add a passing smoke test
 - [x] 2. Define the data model (habits, check-ins, notes, calendar links) and write unit tests for it
-- [ ] 3. Implement streak calculation (current/best, skip-safe) with tests
+- [x] 3. Implement streak calculation (current/best, skip-safe) with tests
 - [ ] 4. Implement the calendar view logic (monthly grid, heatmap, per-cell notes) with tests
 - [ ] 5. Implement weekly review aggregation (completion rate, per-habit stats, reflection) with tests
 - [ ] 6. Implement local export/import (CSV + JSON) with round-trip tests
