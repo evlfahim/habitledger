@@ -1,8 +1,22 @@
 # HabitLedger
 
-A local-first habit tracker that ties habits to your calendar and notes — every check-in can link to a calendar event and a note, so consistency becomes a story, not just a streak count.
+**A local-first habit tracker that ties habits to your calendar and notes — every check-in can link to a calendar event and a note, so consistency becomes a story, not just a streak count.**
 
 No accounts, no cloud, no paid services. Everything is stored locally and works offline.
+
+![HabitLedger desktop](docs/screenshots/desktop.png)
+
+![HabitLedger mobile](docs/screenshots/mobile.png)
+
+## Why HabitLedger?
+
+| | Generic habit apps | Obsidian-style plugins | Cloud-only trackers | HabitLedger |
+|---|---|---|---|---|
+| Streaks & checklists | ✅ | ✅ | ✅ | ✅ |
+| Links habits to calendar events & notes | ❌ | ❌ | ❌ | ✅ |
+| Works outside one app | ✅ | ❌ | ✅ | ✅ (core is a framework-agnostic library) |
+| Local-first / your data | ❌ | ✅ | ❌ | ✅ |
+| Weekly review & local export | ❌ | ❌ | ❌ | ✅ |
 
 ## Features
 
@@ -19,7 +33,7 @@ No accounts, no cloud, no paid services. Everything is stored locally and works 
 
 - Node.js 20+ and npm
 
-## Getting started
+## Install & run
 
 ```bash
 npm install
@@ -31,7 +45,7 @@ Then open the printed URL (usually http://localhost:5173).
 Other scripts:
 
 ```bash
-npm test           # run the Vitest suite
+npm test           # run the Vitest suite (builds the core first)
 npm run build      # type-check + build the core library to dist/
 npm run preview    # preview the production UI build
 ```
@@ -41,6 +55,14 @@ To build the web UI for production:
 ```bash
 npx vite build     # outputs to dist-ui/
 ```
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the full Vitest suite (model, streaks, calendar, review, export, links, plus a dist smoke test). `npm run verify:plugin` additionally exercises the built library from a Node ESM script.
 
 ## How to export
 
@@ -113,3 +135,7 @@ test/         Vitest suites mirroring src/
 ## Data & privacy
 
 All data lives in your browser's localStorage (web UI) or in whatever storage you choose for the core library. Nothing is sent anywhere. Exports are plain JSON/CSV you own.
+
+## License
+
+ISC
