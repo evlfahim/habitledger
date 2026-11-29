@@ -7,7 +7,9 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "dev": "vite",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pretest": "npm run build",
+    "verify:plugin": "npm run build && node scripts/verify-plugin.mjs"
   },
   "keywords": [],
   "author": "",

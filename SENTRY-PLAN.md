@@ -41,4 +41,4 @@ Core logic lives in a framework-agnostic TypeScript package (habits, streaks, ca
 - [x] 12. Emit dist with explicit .js extensions and index.js paths (or bundle to a single file) so `import from 'habitledger'` works under Node ESM
 - [x] 13. Add an "exports" map and "type":"module" (or proper CJS/ESM dual entry) to package.json
 - [x] 14. Exclude src/ui from the library build (separate tsconfig or files whitelist) and add a "files" field to package.json
-- [ ] 15. Verify the README plugin-wrapping example by importing the built dist in a Node script and adding a smoke test for it
+- [x] 15. Verify the README plugin-wrapping example by importing the built dist in a Node script and adding a smoke test for it

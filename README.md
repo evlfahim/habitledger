@@ -87,10 +87,12 @@ Example — render a streak summary in a host panel:
 ```ts
 import { currentStreak, bestStreak, perfectDays } from 'habitledger';
 
-const streak = currentStreak(data, habitId, today);
-const best = bestStreak(data, habitId);
-const perfect = perfectDays(data, habitId);
+const streak = currentStreak(data.checkIns, habitId, today);
+const best = bestStreak(data.checkIns, habitId, today);
+const perfect = perfectDays(data, today);
 ```
+
+A Node smoke script that exercises the example against the built dist is included at `scripts/verify-plugin.mjs` (run `npm run build && node scripts/verify-plugin.mjs`); `npm test` also runs a dist smoke test via `test/plugin-dist.test.ts`.
 
 The library is pure functions over a `HabitLedgerData` object (see `src/model/types.ts`), so you can persist it wherever your host app keeps data (localStorage, SQLite, Obsidian vault, etc.) and render your own UI.
 
