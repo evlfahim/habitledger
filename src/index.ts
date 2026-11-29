@@ -6,3 +6,4 @@ export function greet(name: string): string {
 
 export * from './model';
 export * from './streaks';
+export * from './calendar';
